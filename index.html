@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Jack & Jill External ATS - Discover top job opportunities in tech and beyond.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <title>Jack & Jill Careers</title>
+
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <img src="https://via.placeholder.com/40x40?text=J&J" alt="Jack & Jill Logo"> Jack & Jill
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">About</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Open Positions (342)</h1>
+            <p>Join innovative companies and advance your career with Jack & Jill.</p>
+        </div>
+    </section>
+
+    <section class="filters">
+        <div class="container">
+            <div>
+                <select id="departmentFilter">
+                    <option value="">Department</option>
+                    <option value="Commercial">Commercial</option>
+                    <option value="Engineering">Engineering</option>
+                </select>
+                <select id="locationFilter">
+                    <option value="">Location</option>
+                    <option value="San Francisco">San Francisco</option>
+                    <option value="London UK">London UK</option>
+                    <!-- Add more options as needed -->
+                </select>
+                <select id="typeFilter">
+                    <option value="">Employment Type</option>
+                    <option value="Full time">Full time</option>
+                    <option value="Part time">Part time</option>
+                    <option value="Remote">Remote</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="Search jobs...">
+            </div>
+            <button class="reset-btn" onclick="resetFilters()">Reset filters</button>
+        </div>
+    </section>
+
+    <section class="jobs">
+        <div class="container">
+            <div id="jobsGrid" class="jobs-grid"></div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </section>
+
+    <!-- Job Detail Modal -->
+    <div id="jobModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle"></h2>
+            <p><strong>Location:</strong> <span id="modalLocation"></span></p>
+            <p><strong>Employment Type:</strong> <span id="modalType"></span></p>
+            <p><strong>Department:</strong> <span id="modalDepartment"></span></p>
+            <div id="modalOverview"></div>
+            <button class="apply-btn" onclick="openApplyModal()">Apply for this Job</button>
+        </div>
+    </div>
+
+    <!-- Application Modal -->
+    <div id="applyModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Application</h2>
+            <p>Talk to Jack to be considered for this role.</p>
+            <ul>
+                <li>Step 1: Visit our website</li>
+                <li>Step 2: Click 'Talk to Jack'</li>
+                <!-- Full steps from your text -->
+            </ul>
+            <form id="applyForm">
+                <input type="text" placeholder="Name" required>
+                <input type="email" placeholder="Email" required>
+                <label><input type="checkbox" required> Have you visited our website and spoken to Jack?</label>
+                <button type="submit">Submit Application</button>
+            </form>
+            <p>This site is protected by reCAPTCHA.</p>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>Powered by <a href="#">AshbyHQ</a> | <a href="#">Privacy Policy</a> | <a href="#">Security</a> | <a href="#">Vulnerability Disclosure</a></p>
+        </div>
+    </footer>
+
+    <script>
+        // Simulated Jobs Data (Replace with API: fetch('/api/jobs'))
+        const rawJobs = `
+Account Executive (£45k-£55k) at High-growth healthtech SaaS
+Commercial • London UK • Full time • Hybrid
+
+Account Executive at Enterprise AI SaaS platform
+Commercial • London UK • Full time • Hybrid
+
+Account Executive at VC-backed fintech SaaS
+Commercial • London UK • Full time • Hybrid
+
+AI Engineer (Platform) (£70,000-£100,000 + Equity) at nPlan
+Commercial • San Francisco • Full time • Hybrid
+
+AI Engineer at fast-growing AI startup
+Commercial • London UK • Full time • Remote
+
+AI Engineer at fast-growing AI startup
+Commercial • London UK • Full time
+
+AI Engineer Intern at fast-growing AI startup
+Commercial • Paris • Full time • Hybrid
+
+AI Infrastructure Engineer at Well-funded AI SaaS startup
+Commercial • London UK • Full time • On-site
+
+AI Product Manager at well-funded AI automation startup
+Commercial • San Francisco • Full time • Remote
+
+AI Research Lead ($200K–$500K + Equity) at well-funded frontier AI startup
+Commercial • San Francisco • Full time • Hybrid
+
+AI Researcher at Frontier Biology AI Lab
+Commercial • San Francisco • Full time • Remote
+
+AI Researcher at well-funded defense tech startup
+Commercial • London UK • Full time • Hybrid
+
+AI/ ML Engineer at Vamo.xyz
+Commercial • London UK • Full time • Remote
+
+Analytics Data Engineer at high-growth AI edtech startup
+Commercial • London UK • Full time • Hybrid
+
+Android Engineer – Vision, Speech & Heuristic Intelligence at Innovative AI-driven healthtech platform
+Commercial • India • Full time
+
+Android Engineer at Well-funded decentralized finance startup
+Commercial • Europe • Full time • Remote
+
+Applied AI Engineer at Innovative AI simulation startup
+Commercial • San Francisco • Full time • On-site
+
+Applied AI Engineer at Well-funded AI infrastructure startup
+Commercial • San Francisco • Full time • Hybrid
+
+Applied Scientist (£70,000-£85,000) at Deep-tech AI data platform
+Commercial • London UK • Full time • Remote
+
+B2B SaaS Sales Manager at fast-growing healthtech SaaS
+Commercial • London UK • Full time • Remote
+
+Back-End Engineer (PHP/Laravel) (£60,000 + Equity) at VC-backed fintech SaaS
+Commercial • London; Remote • Full time • Remote
+
+Backend Developer (Not Disclosed + Equity) at Sustainable bioprocess software startup
+Commercial • London UK • Full time • Remote
+
+Backend Engineer at VC-backed fintech platform
+Commercial • London UK • Full time • Hybrid
+
+Backend Engineer at well-funded fintech SaaS platform
+Commercial • London UK • Full time
+
+Backend Engineer at well-funded green energy startup
+Commercial • London UK • Full time • Hybrid
+
+Backend Software Engineer at mission-driven AI automation startup
+Commercial • London UK • Full time • Hybrid
+
+Behavioral Research Scientist ($140,000-$160,000 + Equity) at VC-backed AI simulation platform
+Commercial • San Francisco • Full time • Hybrid
+
+Bid Manager at fast-growing digital transformation consultancy
+Commercial • London UK • Full time • Hybrid
+
+Business Analyst at Ecrebo Ltd
+Commercial • Reading, UK • Full time • Hybrid
+
+Business Analyst at VC-backed fintech AI startup
+Commercial • London UK • Full time • Hybrid
+
+Business Development Manager at international manufacturing consultancy
+Commercial • China • Full time • Hybrid
+
+Business Development Representative (£45k-£60k + Equity) at nPlan
+Commercial • London UK • Full time • Hybrid
+
+Business Development Representative (BDR) at Marketplace for creative talent
+Commercial • London UK • Full time • Remote
+
+Card Operations Manager at VC-backed fintech SaaS
+Commercial • London UK • Full time • Remote
+
+CEO at Well-funded international energy infrastructure startup
+Commercial • US East Coast • Full time • Hybrid
+
+Chartered Accountant at Established global professional services firm
+Commercial • India • Full time • Hybrid
+
+Chief AI Scientist at tortus.ai
+Commercial • London UK • Full time • Hybrid
+
+Chief of Staff ($90k–120k + Equity) at Fast-growing generative AI startup
+Commercial • Los Angeles • Full time • Hybrid
+
+Chief of Staff at fast-growing enterprise SaaS platform
+Commercial • London UK • Full time • Hybrid
+
+Chief Operating Officer at Global Cloud and Infrastructure Startup
+Commercial • London UK • Full time • Remote
+
+Chief Revenue Officer at tortus.ai
+Commercial • London UK • Full time • Hybrid
+
+Chief Technology Officer at VC-backed pet tech platform
+Commercial • London UK • Full time • Remote
+
+Co-Founder (Equity) at Early-stage AI startup
+Commercial • London UK • Full time • Hybrid
+
+Coaching Expert at innovative AI platform
+Commercial • London UK • Full time • Remote
+
+Commercial Co-Founder at Early-stage AI automation startup
+Commercial • London UK • Full time • Remote
+
+Content Writer at BuzzClan LLC
+Commercial • India • Full time • Hybrid
+
+COO at Scaling healthtech platform
+Commercial • London • Full time • On-site
+
+Creative Video Producer at Fast-growing consumer tech startup
+Commercial • London UK • Full time • Hybrid
+
+Crypto Threat Analyst at Elliptic
+Commercial • Washington, D.C. • Full time • Hybrid
+
+CTO (Equity) at Productivity SaaS for Film and TV
+Commercial • London UK • Full time • Remote
+
+CTO at Well-funded Healthtech and Wellness Startup
+Commercial • London UK • Full time • Remote
+
+Customer Success Manager ($65k-90k + Equity) at Fast-growing eCommerce AI platform
+Commercial • San Francisco • Full time • Hybrid
+
+Customer Success Manager (£40k-£60k) at VC-backed healthtech startup
+Commercial • London UK • Full time • Hybrid
+
+Customer Success Manager (£45k-£50k + Equity) at well-funded healthtech SaaS platform
+Commercial • London UK • Full time • Hybrid
+
+Customer Success Manager at High-growth AI technology startup
+Commercial • New York • Full time • Hybrid
+
+Customer Success Manager at Plain
+Commercial • San Francisco • Full time • Hybrid
+
+Data Engineer at fast-growing social impact platform
+Commercial • London UK • Full time • Remote
+
+Data Engineer at Specialist Investment Technology Firm
+Commercial • London UK • Full time • Remote
+
+Data Engineer at VC-backed automotive fintech
+Commercial • London UK • Full time • Remote
+
+Data Scientist and Investment Associate at Data-driven venture capital firm
+Commercial • London UK • Full time • Remote
+
+Data Security Engineer at High-growth AI technology startup
+Commercial • India • Full time • Hybrid
+
+Delegate and Data Engagement Strategist (£40,000 + Commission) at Blueearthsummit.com
+Commercial • London UK • Full time • Hybrid
+
+Deployment Strategist (£80k-£100k + Equity) at Scope
+Commercial • London UK • Full time • Hybrid
+
+Design Engineer at fast-growing product design startup
+Commercial • London UK • Full time • Hybrid
+
+Dev Lead at AI-driven maritime data platform
+Commercial • London UK • Full time • Hybrid
+
+DevOps Engineer (+ Equity) at Fast-growing AI infrastructure startup
+Commercial • London UK • Full time • Hybrid
+
+DevSecOps Engineer at high-growth infrastructure technology company
+Commercial • London UK • Full time • Remote
+
+Director of Engineering at Scale-up European Marketplace Startup
+Commercial • Paris • Full time • Hybrid
+
+E-Commerce Marketing Manager (£50,000–£65,000) at Goodnick.com
+Commercial • London • Full time • Hybrid
+
+Educational Psychologist (£550 per day) at Public Sector Consultancy
+Commercial • London UK • Full time • Remote
+
+Electrical Engineer at fast-growing renewable energy startup
+Commercial • London UK • Full time • Hybrid
+
+Embedded Software Engineer at Well-funded healthtech startup
+Commercial • London UK • Full time • Hybrid
+
+Engineer Lead - Backend and Data Pipeline Engineering at Fast-growing Media Analytics Startup
+Commercial • London UK • Full time • Remote
+
+Engineering Director at high-growth AI cybersecurity startup
+Commercial • London UK • Full time • Remote
+
+Enterprise Account Manager | SaaS Logistics at Raft
+Commercial • London UK • Full time • Hybrid
+
+Finance Analyst at Bondsmith.co.uk
+Commercial • London UK • Full time • Hybrid
+
+Finance Manager at Clio Peppiatt
+Commercial • London UK • Full time • Hybrid
+
+First Business Hire at Stealth-stage ML infrastructure company
+Commercial • London UK • Full time • Remote
+
+Forward Deployed Engineer ($150k-$190k + Equity) at Collectwise.com
+Commercial • New York • Full time • Hybrid
+
+Forward Deployed Engineer ($200K – $400K + Equity) at Fast-growing AI automation startup
+Commercial • San Francisco • Full time • Hybrid
+
+Forward Deployed Engineer at fast-growing Voice AI startup
+Commercial • Berlin • Full time • Hybrid
+
+Forward Deployed Engineer at High-growth Enterprise SaaS Platform
+Commercial • London UK • Full time • Hybrid
+
+Forward Deployed Engineer at Mission-driven healthtech AI startup
+Commercial • London UK • Full time • Remote
+
+Forward Deployed Software Engineer ($140K – $200K + Equity) at Enterprise Data Intelligence Platform
+Commercial • New York • Full time • Remote
+
+Founder Associate at High-growth retail tech startup
+Commercial • London UK • Full time • Remote
+
+Founder's Associate at high-growth AI supply chain startup
+Commercial • London UK • Full time • Remote
+
+Founders Associate (£35,000-£40,000 + Equity) at Fast-growing mission-driven healthtech startup
+Commercial • London UK • Full time • Remote
+
+Founders Associate at Fast-growing B2B sales tech platform
+Commercial • London UK • Full time • Remote
+
+Founders Associate at Innovative social consumer startup
+Commercial • London UK • Full time • Hybrid
+
+Founders Associate at VC-backed insurtech platform
+Commercial • Berlin • Full time • On-site
+
+Founders Associate at VC-backed sales tech startup
+Commercial • London UK • Full time • Hybrid
+
+Founding Account Executive ($300k-$400k + Equity) at Well-funded procurement tech startup
+Commercial • New York • Full time • Hybrid
+
+Founding Account Executive at fast-growing sales tech SaaS
+Commercial • London UK • Full time • Hybrid
+
+Founding Account Executive at VC-backed AI fintech startup
+Commercial • New York • Full time • Hybrid
+
+Founding AI Engineer (+ Substantial Equity) at Venture-backed gaming AI startup
+Commercial • London UK • Full time • Remote
+
+Founding AI Engineer at VC-backed AI-driven insurtech platform
+Commercial • San Francisco • Full time • Hybrid
+
+Founding Applied AI Engineer at high-growth legal tech startup
+Commercial • San Francisco • Full time • Hybrid
+
+Founding Applied Scientist at fast-growing AI startup
+Commercial • London UK • Full time • Hybrid
+
+Founding BDR at VC-backed insurtech platform
+Commercial • London UK • Full time • Hybrid
+
+Founding Commercial Associate ($80k-$90k Base + $30k-$40k OTE + Equity) at Fast-growing B2B fintech SaaS platform
+Commercial • New York • Full time • Hybrid
+
+Founding Developer Evangelist (£60k–£90k + Equity) at Enterprise AI Research Lab
+Commercial • London UK • Full time • Remote
+
+Founding Engineer - AI Products (Up to £120k + Equity) at Enterprise automation AI startup
+Commercial • London UK • Full time • Hybrid
+
+Founding Engineer (+ Equity) at automation startup for built environments
+Commercial • London UK • Full time • Hybrid
+
+Founding Engineer (+ Equity) at Climate-focused energy tech startup
+Commercial • London UK • Full time • Hybrid
+
+Founding Engineer (£60k-£80k + Equity) at VC-backed marketing tech startup
+Commercial • London UK • Full time • Hybrid
+
+Founding Engineer (£85k + Equity) at VC-backed AI PropTech startup
+Commercial • London UK • Full time • Hybrid
+
+Founding Engineer at Early-stage AI wellness startup
+Commercial • London UK • Full time • Remote
+
+Founding Engineer at fast-growing AI data platform
+Commercial • London UK • Full time • Hybrid
+
+Founding Engineer at fast-growing AI-driven logistics startup
+Commercial • San Francisco • Full time • Hybrid
+
+Founding Engineer at Global hospitality innovation group
+Commercial • London UK • Full time • Remote
+
+Founding Engineer at High-growth Healthtech AI Startup
+Commercial • San Francisco • Full time • Hybrid
+
+Founding Engineer at VC-backed enterprise risk platform
+Commercial • London UK • Full time • Hybrid
+
+Founding Engineer Full-Stack (CHF 100k-125k + Equity) at Fast-growing AI automation startup
+Commercial • Switzerland • Full time • Hybrid
+
+Founding Full Stack Engineer ($150k–$180k + Equity) at VC-backed AI supply chain startup
+Commercial • San Francisco • Full time • Hybrid
+
+Founding Full-Stack Engineer (React/TypeScript) at VC-backed healthtech platform
+Commercial • London UK; Switzerland; Germany • Full time • Remote
+
+Founding Full-Stack Engineer at fast-growing AI healthtech startup
+Commercial • London UK • Full time • Remote
+
+Founding Growth Lead at Well-funded AI legal tech startup
+Commercial • San Francisco • Full time • Hybrid
+
+Founding GTM (€30k-€50k + Equity) at Uptail.ai
+Commercial • Madrid • Full time • Hybrid
+
+Founding GTM & Brand Lead (+ Equity) at Well-funded lifestyle fintech startup
+Commercial • London UK • Full time • Remote
+
+Founding GTM at Innovative London-based tech company
+Commercial • London • Full time • On-site
+
+Founding Launch Lead at well-funded hospitality tech startup
+Commercial • London UK • Full time • Hybrid
+
+Founding Marketing & Partnerships Manager (£60k OTE + Equity) at Fast-growing insurtech startup
+Commercial • London UK • Full time • Hybrid
+
+Founding Perception Engineer ($250k-380k + Equity) at Crewline AI
+Commercial • San Francisco • Full time • On-site
+
+Founding Product Designer (£180k+ + Equity) at fast-growing AI platform
+Commercial • London UK • Full time • Hybrid
+
+Founding Senior Software Engineer ($200k-$325k + Equity) at VC-backed developer tools startup
+Commercial • San Francisco • Full time • Remote
+
+Fractional Head of Engineering / AI Architect (£600-£700/day + Equity) at Foundy.com
+Commercial • London UK • Full time • Remote
+
+Frontend Engineer (£61–74k + equity) at PAIR
+Commercial • London UK • Full time • Hybrid
+
+Full Stack Developer (£55,000 - £65,000) at Fast-growing sustainability tech startup
+Commercial • London UK • Full time • Hybrid
+
+Full Stack Developer (SDE - 1) at Gobblecube.ai
+Commercial • India • Full time • Hybrid
+
+Full stack developer at Mavex.ai
+Commercial • San Francisco • Full time • On-site
+
+Full Stack Engineer (£40k-£100k + Equity) at VC-backed greentech startup
+Commercial • London UK; Bristol, United Kingdom • Full time • Hybrid
+
+Full Stack Engineer (£50k + Equity) at high-growth insurtech startup
+Commercial • London UK • Full time • Remote
+
+Full Stack Engineer at fast-growing AI startup
+Commercial • London UK • Full time • Hybrid
+
+Full Stack Engineer at fast-growing AI tech startup
+Commercial • London UK • Full time • Remote
+
+Full Stack Engineer at Maze
+Commercial • London UK • Full time • Hybrid
+
+Full Stack React Native Lead at Innovative healthtech AI startup
+Commercial • London UK • Full time • Hybrid
+
+Full Stack Software Engineer at well-funded healthtech SaaS
+Commercial • London UK • Full time • Hybrid
+
+Full-Stack Dev at Feasibly.co.uk
+Commercial • London UK • Full time • Remote
+
+Full-stack Engineer (£90,000 + Equity) at Second Brain AI
+Commercial • London UK • Full time • Hybrid
+
+Full-Stack Engineer at Fast-growing Enterprise SaaS Platform
+Commercial • London UK • Full time • Remote
+
+Full-Stack Engineer at VC-backed AI sales tech startup
+Commercial • London UK • Full time • Remote
+
+Full-Stack Engineer at VC-backed healthcare AI platform
+Commercial • San Francisco • Full time • On-site
+
+Full-Stack Software Engineer at Fast-growing voice AI startup
+Commercial • New York • Full time • Remote
+
+Full-Stack Software Engineer at VC-backed sports tech startup
+Commercial • London UK • Full time • Remote
+
+Fullstack AI Engineer (£70 - 95k) at ivee
+Commercial • London UK • Full time • Hybrid
+
+Fullstack Developer at mission-driven edtech SaaS platform
+Commercial • USA • Full time • Hybrid
+
+Global IT Systems Engineer at High-growth industrial AI startup
+Commercial • London UK • Full time • Hybrid
+
+Global VP Sales (+ Equity) at Global Retail Tech Startup
+Commercial • Dubai • Full time • Hybrid
+
+Graduate Developer (£30,000) at mission-led career platform
+Commercial • London UK • Full time
+
+Growth Hacker at fast-growing productivity SaaS
+Commercial • London UK • Full time • Remote
+
+Growth Lead at high-growth consumer media startup
+Commercial • India • Full time • Remote
+
+Growth Marketer at Rapidly-scaling creator economy platform
+Commercial • Europe • Full time • Remote
+
+Growth Marketing Lead ($120k–140k + Equity) at fast-growing AI startup
+Commercial • Los Angeles • Full time • Hybrid
+
+Growth Product Designer at VC-backed enterprise SaaS platform
+Commercial • San Francisco • Full time
+
+Head Of Content at VC-backed e-commerce SaaS platform
+Commercial • London UK • Full time • Remote
+
+Head of Customer Success at fast-growing B2B SaaS platform
+Commercial • London • Full time • Hybrid
+
+Head of Electrical Engineering ($200K – $300K + Equity) at Early-stage aerospace hardware startup
+Commercial • USA • Full time • Hybrid
+
+Head of Engineering at AI-first fintech SaaS
+Commercial • London UK • Full time • Remote
+
+Head of Engineering at Telgea.com
+Commercial • London UK • Full time • Hybrid
+
+Head of Engineering at VC-backed fintech payments platform
+Commercial • London UK • Full time • Hybrid
+
+Head of Engineering at Well-funded data intelligence platform
+Commercial • London UK • Full time • Remote
+
+Head of Growth (£75,000–£100,000 + Equity) at VC-backed logistics robotics startup
+Commercial • London UK • Full time • Hybrid
+
+Head of Growth (£80k-£120k + Equity) at fast-growing consumer wellness brand
+Commercial • London UK • Full time • Remote
+
+Head of Growth (£90k-£105k + Equity) at Healthera.co.uk
+Commercial • London UK • Full time • Hybrid
+
+Head of Instagram Strategy ($1.5k–$2k/month + Equity) at Internationalhustlers.co.uk
+Commercial • London UK • Full time
+
+Head of Marketing at BeyondMath
+Commercial • London UK • Full time • Hybrid
+
+Head of Operations at Innovative healthtech SaaS startup
+Commercial • Stockholm • Full time • Hybrid
+
+Head of People and Culture at high-growth industrial AI startup
+Commercial • London UK • Full time • Remote
+
+Head of Sales at AI-driven enterprise benefits platform
+Commercial • London UK • Full time • Hybrid
+
+Head of Social at mission-driven wellness hospitality brand
+Commercial • London UK • Full time • Hybrid
+
+Head of Sourcing at High-impact government AI research unit
+Commercial • London UK • Full time • Hybrid
+
+HR Operations Manager at VC-backed HR tech platform
+Commercial • US East Coast • Full time • Remote
+
+Implementation / Onboarding Manager at VC-backed marketing tech startup
+Commercial • San Francisco • Full time • Hybrid
+
+Implementation Consultant (CRM, Automation, Data, AI) at Swans
+Commercial • London UK • Full time • Remote
+
+Influencer and Affiliate Program Manager at Hadley Designs
+Commercial • USA • Full time • Remote
+
+Infra/DevOps Engineer (€100K – €160K + Equity) at well-funded AI cybersecurity startup
+Commercial • Europe • Full time • Remote
+
+Internal Security Engineer at high-growth AI cybersecurity startup
+Commercial • London UK • Full time • Remote
+
+Investing Analyst at mission-driven global venture capital firm
+Commercial • San Francisco • Full time • Hybrid
+
+IT Support Engineer at award-winning creative production studio
+Commercial • London UK • Full time • Hybrid
+
+Java Software Engineer at Bondsmith.co.uk
+Commercial • Leeds • Full time • On-site
+
+Junior Account Executive at VC-backed fintech SaaS
+Commercial • London UK • Full time • Hybrid
+
+Junior Full-stack Engineer at Fast-growing EdTech startup
+Commercial • London UK • Full time • Hybrid
+
+Junior Product Engineer (£50k-£60k) at VC-backed healthtech SaaS
+Commercial • London • Full time • On-site
+
+Lead Data Engineer at high-growth fintech scale-up
+Commercial • London UK • Full time • Hybrid
+
+Lead Engineer (£80k-£120k + Equity) at VC-backed automotive data startup
+Commercial • London UK • Full time • Hybrid
+
+Lead Engineer at high-growth productivity SaaS platform
+Commercial • London UK • Full time • Hybrid
+
+Lead Engineer at VC-backed high-growth fintech platform
+Commercial • London UK • Full time • Hybrid
+
+Lead Enterprise Partnerships Manager at Fast-growing AI automation startup
+Commercial • London UK • Full time • Remote
+
+Lead Full Stack Engineer (£85k–120k + Equity) at VC-backed greentech SaaS
+Commercial • London UK • Full time • Hybrid
+
+Lead Full Stack Software Developer at Well-funded fintech AI startup
+Commercial • London UK • Full time • Remote
+
+Lead ML Architect at high-growth cybersecurity AI startup
+Commercial • London UK • Full time • Hybrid
+
+Lead Platform Software Engineer (£115,000 - £130,000) at next-generation sports entertainment platform
+Commercial • London UK • Full time • Hybrid
+
+Lead Product Designer (£90k - £105k + Equity) at Mission-driven healthtech startup
+Commercial • London UK • Full time • Hybrid
+
+Lead Product Designer (£90k-£105k + Equity) at rapidly growing healthtech platform
+Commercial • London • Full time • Hybrid
+
+Lead Software Engineer at Ecrebo Ltd
+Commercial • Reading, UK • Full time • Hybrid
+
+Lead Software Engineer at well-funded cloud-native SaaS platform
+Commercial • Gibraltar • Full time • Hybrid
+
+Learning Designer at venture-backed climate edtech startup
+Commercial • London UK • Full time • Hybrid
+
+Legal Operations Manager ($30-$50/hr) at early-stage legal tech startup
+Commercial • London UK • Full time • Hybrid
+
+M&A Advisory Specialist at fast-growing enterprise SaaS platform
+Commercial • London UK • Full time • Hybrid
+
+Machine Intelligence Data Analyst (CHF 75K + High Equity) at Forgis
+Commercial • Switzerland • Full time • Hybrid
+
+Machine Learning Engineer at deep tech industrial AI startup
+Commercial • London UK • Full time • Remote
+
+Machine Learning Infrastructure Engineer at early-stage private AI platform
+Commercial • San Francisco • Full time • Hybrid
+
+Machine Learning Research Engineer at Frontier AI biology lab
+Commercial • San Francisco • Full time • Hybrid
+
+Machine Learning Research Scientist ($120k-180k + Equity) at Deep tech AI research startup
+Commercial • USA • Full time • Hybrid
+
+Machine Learning Research Scientist at fast-growing AI research startup
+Commercial • San Francisco • Full time • Hybrid
+
+Market Manager ($105k-$125k + Equity) at fast-growing mobility tech startup
+Commercial • Los Angeles • Full time • Hybrid
+
+Marketing Executive at high-growth London fintech startup
+Commercial • London UK • Full time • Hybrid
+
+Marketing Executive at VC-backed insurtech platform
+Commercial • London UK • Full time • Remote
+
+Marketing Manager (+ Equity) at VC-backed climate tech startup
+Commercial • London UK • Full time • Hybrid
+
+Marketing Manager at High-growth mobility tech SaaS
+Commercial • London UK • Full time • Hybrid
+
+Mid/Senior Software Engineer at VC-backed fintech SaaS
+Commercial • London UK • Full time • Hybrid
+
+Mobile Software Engineer (£55k-£70k + Equity) at Punto Health
+Commercial • London UK • Full time • Hybrid
+
+Operations Analyst at Well-funded renewable energy startup
+Commercial • London UK • Full time • Hybrid
+
+Operations Associate (£37,000 - £45,000 + Equity) at Hook
+Commercial • London UK • Full time • Hybrid
+
+Operations Associate (£40k-£50k+ + Equity) at well-funded deeptech biotech startup
+Commercial • London UK • Full time • Hybrid
+
+Operations Generalist at decentralized finance startup
+Commercial • London UK • Full time • Remote
+
+Operations Intern at high-growth renewable energy startup
+Commercial • London UK • Full time • Hybrid
+
+Paid Media Freelancer at fast-growing eCommerce analytics platform
+Commercial • London UK • Full time • Remote
+
+Paid Research Interview: Authors at innovative AI research initiative
+Commercial • London UK • Full time • Hybrid
+
+Performance Engineer at Causal
+Commercial • London UK • Full time
+
+Pigment Practice Lead at rapidly scaling enterprise SaaS consultancy
+Commercial • London UK • Full time • Hybrid
+
+Principal Engineer ($50k – $80k + Equity) at fast-growing Legal AI startup
+Commercial • San Francisco • Full time • Remote
+
+Principal Research Scientist at well-funded industrial AI startup
+Commercial • USA • Full time • Remote
+
+Principal Sales Executive at High-growth deep tech AI startup
+Commercial • London UK • Full time • Hybrid
+
+Product Design Owner at SaaS platform for hospitality operations
+Commercial • London UK • Full time • Hybrid
+
+Product Designer (£65,000-£75,000 + Equity) at Hook
+Commercial • London UK • Full time • Hybrid
+
+Product Designer at fast-growing AI startup
+Commercial • Dubai • Full time • On-site
+
+Product Designer Consultant (Design Systems) at Well-funded healthtech SaaS
+Commercial • Spain • Full time • Hybrid
+
+Product Engineer (£80,000-£120,000) at fast-growing industrial AI startup
+Commercial • London UK • Full time • On-site
+
+Product Engineer at High-growth applied AI startup
+Commercial • London UK • Full time • Hybrid
+
+Product Engineer at well-funded enterprise AI startup
+Commercial • London UK • Full time • Hybrid
+
+Product Manager at VC-backed digital health startup
+Commercial • London UK • Full time • Hybrid
+
+Product Manager at well-funded AI security startup
+Commercial • London UK • Full time • Remote
+
+Product Manager, Delivery & Operations at PerchPeek
+Commercial • London UK • Full time • Remote
+
+Project Manager at well-funded industrial AI startup
+Commercial • London UK • Full time • Remote
+
+Prompt Engineer at innovative AI platform
+Commercial • London UK • Full time • Remote
+
+Public Affairs Lead (£85K – £100K + Equity) at VC-backed healthtech platform
+Commercial • London UK • Full time • Hybrid
+
+Python Engineer (+ Equity) at fast-growing PropTech AI startup
+Commercial • London UK • Full time • Hybrid
+
+QA Engineer at well-funded automotive fintech startup
+Commercial • London UK • Full time • Remote
+
+Recruiting Manager at fast-growing AI-driven technology platform
+Commercial • London UK • Full time • Remote
+
+Reinforcement Learning Engineer (+ Equity) at fast-growing AI infrastructure startup
+Commercial • London UK • Full time • Hybrid
+
+Research Engineer - AI Safety at mission-driven AI company
+Commercial • San Francisco • Full time • Hybrid
+
+Revenue Operations & Growth Manager at High-growth fintech SaaS
+Commercial • London UK • Full time • Hybrid
+
+Revenue Operations Manager at High-growth mission-driven edtech startup
+Commercial • London UK • Full time • Remote
+
+Sales Account Manager at Fast-growing media revenue platform
+Commercial • South Africa • Full time • Remote
+
+Sales Development Representative at Throxy
+Commercial • London UK • Full time • Remote
+
+SDE Intern at high-growth proptech SaaS
+Commercial • India • Full time • Remote
+
+Security Engineer at high-growth employee benefits fintech
+Commercial • London UK • Full time • Hybrid
+
+Senior / Staff Backend Engineer (+ Equity) at Fast-growing AI FinTech startup
+Commercial • London UK • Full time • Remote
+
+Senior Account Executive, Strategic Accounts at Leading Enterprise SaaS Platform
+Commercial • London UK • Full time • Hybrid
+
+Senior AI Engineer at fast-growing AI startup
+Commercial • London UK • Full time • Remote
+
+Senior AI Product Engineer at fast-growing AI startup
+Commercial • San Francisco • Full time
+
+Senior Backend Engineer (+ Equity) at VC-backed AI platform
+Commercial • Turkey • Full time • Remote
+
+Senior Backend Engineer at Surein.de
+Commercial • Berlin • Full time • Hybrid
+
+Senior Backend Engineer at VC-backed fintech infrastructure startup
+Commercial • New York • Full time • Hybrid
+
+Senior Backend or Machine Learning Engineer at High-growth generative AI startup
+Commercial • San Francisco • Full time • Hybrid
+
+Senior Backend Software Engineer (Equity + Cash) at AI-driven proptech startup
+Commercial • London UK • Full time • Hybrid
+
+Senior Cloud Infrastructure Engineer at High-growth infrastructure SaaS platform
+Commercial • London UK • Full time • Remote
+
+Senior Creative Designer + Animator at Leading global travel tech brand
+Commercial • London UK • Full time • Hybrid
+
+Senior Data Analyst (£50k-£75k + Equity) at Boutique High-Growth Data Consultancy
+Commercial • London UK • Full time • Hybrid
+
+Senior Data Scientist (+ Equity) at VC-backed AI product intelligence platform
+Commercial • San Francisco • Full time • Hybrid
+
+Senior Developer Early-stage IoT and energy startup
+Commercial • London UK • Full time • Hybrid
+
+Senior DevOps Engineer (£84k-99k + Equity) at PAIR
+Commercial • London UK • Full time • Hybrid
+
+Senior Engineer at Global e-commerce SaaS platform
+Commercial • USA • Full time • Remote
+
+Senior Engineering Manager at Certified B Corp AI consumer platform
+Commercial • London UK • Full time • Hybrid
+
+Senior Executive Resourcer (£35,000 - £45,000) at Global Executive Search Firm
+Commercial • UK • Full time • Hybrid
+
+Senior Founding Engineer (£75k–£90k + Equity) at VC-backed social AI startup
+Commercial • London UK • Full time • Hybrid
+
+Senior Frontend Engineer (£70,000-£90,000 + Equity) at Seed-stage risk intelligence SaaS
+Commercial • London UK • Full time • Hybrid
+
+Senior Frontend Engineer at VC-backed AI security startup
+Commercial • London UK • Full time • Remote
+
+Senior Fullstack Engineer - Business Banking - Onboarding at OakNorth
+Commercial • London UK • Full time • Hybrid
+
+Senior Fullstack Engineer at High-growth UK Fintech Bank
+Commercial • London UK • Full time • Remote
+
+Senior Fullstack Engineer at VC-backed mobility tech startup
+Commercial • Spain • Full time • Hybrid
+
+Senior Java Developer at Ecrebo Ltd
+Commercial • Reading, UK • Full time • Hybrid
+
+Senior Javascript Engineer at VC-backed HRTech platform
+Commercial • Germany • Full time • Hybrid
+
+Senior Machine Learning Engineer at fast-growing AI data startup
+Commercial • San Francisco • Full time • Hybrid
+
+Senior Machine Learning Engineer at High-growth AI-driven tech platform
+Commercial • London UK • Full time • Remote
+
+Senior Marketing Generalist at Fast-growing generative AI startup
+Commercial • San Francisco • Full time • Hybrid
+
+Senior Performance Marketer at Stasher.com
+Commercial • London UK • Full time • Hybrid
+
+Senior Product Engineer (£91k-£101k + Equity) at Yonder
+Commercial • London UK • Full time • Hybrid
+
+Senior Product Engineer at High-growth AI-native SaaS
+Commercial • London UK • Full time • Hybrid
+
+Senior QA Engineer at Fast-growing consumer tech platform
+Commercial • London UK • Full time • Hybrid
+
+Senior Ruby on Rails Developer at Global AI Recruitment Tech SaaS
+Commercial • India • Full time • Hybrid
+
+Senior Salesforce Consultant at Inspireai.com
+Commercial • Netherlands • Full time • Hybrid
+
+Senior Software Engineer ($160K – $250K + Equity) at Series B Multimodal AI Lab
+Commercial • San Francisco • Full time • Remote
+
+Senior Software Engineer (£100,000-£120,000 + Equity) at VC-backed AI data platform
+Commercial • London UK • Full time • Hybrid
+
+Senior Software Engineer (£95k–£115k + Equity) at Deep-tech AI materials startup
+Commercial • London UK • Full time • Hybrid
+
+Senior Software Engineer at AI-native fintech platform
+Commercial • London UK • Full time • Hybrid
+
+Senior Software Engineer at VC-backed B2B software platform
+Commercial • San Francisco • Full time • Hybrid
+
+Senior Software Engineer at VC-backed healthtech platform
+Commercial • London • Full time • Hybrid
+
+Senior Software Engineer at Web3-enabled gaming studio
+Commercial • Berlin • Full time • Hybrid
+
+Senior Software Engineer, Product at VC-backed fintech SaaS
+Commercial • New York • Full time • Hybrid
+
+Senior Spatial Designer at Leading immersive technology studio
+Commercial • London UK • Full time • Hybrid
+
+SF Launch Lead ($180-300k + Equity) at Fast-growing AI Talent Startup
+Commercial • San Francisco • Full time • Hybrid
+
+Social Media Manager at Ohchat.com
+Commercial • London UK • Full time • Remote
+
+Social Media Marketing Specialist at fast-growing AI marketing startup
+Commercial • London UK • Full time • Remote
+
+Software Developer (Up to $90/hour) at Getfact.ca
+Commercial • Canada • Full time • Hybrid
+
+Software Developer at Early-stage EdTech startup
+Commercial • London UK • Full time • Remote
+
+Software Engineer (£60-100K + Equity) at Fit Collective
+Commercial • London UK • Full time • Hybrid
+
+Software Engineer (£70k-£80k + Equity) at greentech home improvement platform
+Commercial • London UK • Full time • Remote
+
+Software Engineer at AI-driven industrial compliance startup
+Commercial • London UK • Full time • Hybrid
+
+Software Engineer at Axle Energy
+Commercial • London UK • Full time • Remote
+
+Software Engineer at Fast-growing digital product studio
+Commercial • London UK • Full time • Hybrid
+
+Software Engineer at fast-growing enterprise SaaS platform
+Commercial • London UK • Full time • Hybrid
+
+Software Engineer at fast-growing fintech SaaS
+Commercial • New York • Full time • Hybrid
+
+Software Engineer at fast-growing HR tech startup
+Commercial • USA • Full time • Remote
+
+Software Engineer at fast-growing software development platform
+Commercial • San Francisco • Full time • Hybrid
+
+Software Engineer at Isembard.com
+Commercial • London UK • Full time • Hybrid
+
+Software Engineer at Proximitty
+Commercial • San Francisco • Full time • Hybrid
+
+Software Engineer at well-funded AI collaboration startup
+Commercial • London UK • Full time • Hybrid
+
+Solidity Engineer at Fast-growing Web3 Venture Studio
+Commercial • London UK • Full time • Remote
+
+Solutions Engineer (Onboarding Specialist) at AskVinny
+Commercial • Remote • Full time • Remote
+
+Specialist - Privacy implementation at IDfy
+Commercial • Mumbai • Full time • Hybrid
+
+Staff Engineer at fast-growing AI productivity startup
+Commercial • USA • Full time • Remote
+
+Staff Engineer at Vocca.ai
+Commercial • Paris • Full time • Hybrid
+
+Staff/Senior Fullstack Engineer at VC-backed AI investment tech startup
+Commercial • London UK • Full time • Hybrid
+
+Strategic Alliances Director at Binalyze.com
+Commercial • US East Coast • Full time • Remote
+
+Strategy and Operations Intern at Fast-growing property tech AI startup
+Commercial • London UK • Full time • Hybrid
+
+Sustainability Manager at Global brand manufacturing and design firm
+Commercial • London UK • Full time • Remote
+
+Talent Acquisition Analyst at leading European B2B software investor
+Commercial • London UK • Full time • Hybrid
+
+Talent Engineer (£55k-£75k + Equity) at Fast-growing Healthtech AI Startup
+Commercial • London UK • Full time • Hybrid
+
+Talent Partner at Cogna.co
+Commercial • London UK • Full time • Hybrid
+
+Tax Manager at Leading independent London accountancy firm
+Commercial • London UK • Full time • Hybrid
+
+Team Experience Associate at innovative home services platform
+Commercial • New York • Full time • Hybrid
+
+Tech Lead at high-growth Series A EdTech startup
+Commercial • London UK • Full time • Hybrid
+
+Technical Account Director at High-growth deeptech AI startup
+Commercial • London UK • Full time • Hybrid
+
+Technical Product Lead at high-growth renewable energy startup
+Commercial • London UK • Full time • Remote
+
+Technical Program Manager (Customer-Facing AI-Driven Execution) at Raft
+Commercial • London UK; Europe • Full time • Remote
+
+Technical Recruiter at well-funded high-performance fintech startup
+Commercial • London UK • Full time • Hybrid
+
+Testing Engineer at high-growth enterprise SaaS platform
+Commercial • London UK • Full time • Remote
+
+UI Designer at Basket
+Commercial • Switzerland • Full time • Remote
+
+US Senior Account Manager at Fast-growing sustainable e-commerce startup
+Commercial • USA • Full time • Hybrid
+
+UX Designer at Innovative user experience design firm
+Commercial • India • Full time • Hybrid
+
+VC Intern at mission-driven venture capital fund
+Commercial • London UK • Full time • Remote
+
+Virality Engineer at Specialized Consumer Distribution Agency
+Commercial • India • Full time • Hybrid
+
+VP - AI at VC-backed fintech SaaS
+Commercial • London UK • Full time • Hybrid
+
+VP of Sales at High-growth Marketing Tech Startup
+Commercial • London UK • Full time • Hybrid
+
+VP People at VC-backed investment firm
+Commercial • London • Full time • On-site
+
+VP Research & Value Creation at Global growth equity firm
+Commercial • London • Full time • Hybrid
+
+Engineering
+Founding Designer (£75k-£120k + Equity) at Well-funded AI marketing platform
+Engineering • London • Full time • Hybrid
+
+Founding Principal ($Competitive + Equity) at Well-funded AI private equity platform
+Engineering • San Francisco • Full time
+
+Quantitative Trader (Intern / Full Time) (Competitive) at Global quantitative trading firm
+Engineering • China • Full time
+`;
+const jobsData = rawJobs
+  .trim()
+  .split("\n\n")
+  .filter(block => block.includes("•"))
+  .map(block => {
+    const lines = block.split("\n").map(l => l.trim());
+
+    // Handle category headers like "Engineering"
+    if (lines.length === 1) return null;
+
+    const titleLine = lines[0];
+    const metaLine = lines[1];
+
+    const meta = metaLine.split("•").map(m => m.trim());
+
+    return {
+      title: titleLine,
+      department: meta[0] || "General",
+      location: meta[1] || "Remote",
+      type: meta[2] || "Full time",
+      workMode: meta[3] || "On-site",
+      overview: "View full job description and apply online."
+    };
+  })
+  .filter(Boolean);
+
+
+        let filteredJobs = [...jobsData];
+        let currentPage = 1;
+        const jobsPerPage = 10;
+
+        function renderJobs() {
+            const grid = document.getElementById('jobsGrid');
+            grid.innerHTML = '';
+            const start = (currentPage - 1) * jobsPerPage;
+            const end = start + jobsPerPage;
+            const pageJobs = filteredJobs.slice(start, end);
+
+            pageJobs.forEach(job => {
+                const card = document.createElement('div');
+                card.className = 'job-card';
+                card.innerHTML = `
+                    <h3>${job.title}</h3>
+                    <p>${job.department} • ${job.location} • ${job.type}</p>
+                    <button class="apply-btn" onclick="openJobModal('${job.title}', '${job.location}', '${job.type}', '${job.department}', '${job.overview}')">View Details</button>
+                `;
+                grid.appendChild(card);
+            });
+            renderPagination();
+        }
+function renderPagination() {
+    const pagination = document.getElementById('pagination');
+    pagination.innerHTML = '';
+    const totalPages = Math.ceil(filteredJobs.length / jobsPerPage);
+
+    // Previous Button
+    const prevBtn = document.createElement('button');
+    prevBtn.textContent = 'Previous';
+    prevBtn.disabled = currentPage === 1;
+    prevBtn.onclick = () => { if(currentPage > 1){ currentPage--; renderJobs(); } };
+    pagination.appendChild(prevBtn);
+
+    // Page Indicator
+    const pageIndicator = document.createElement('span');
+    pageIndicator.style.padding = "8px 14px";
+    pageIndicator.textContent = `Page ${currentPage} of ${totalPages}`;
+    pageIndicator.style.color = "#2e2a26";
+    pagination.appendChild(pageIndicator);
+
+    // Next Button
+    const nextBtn = document.createElement('button');
+    nextBtn.textContent = 'Next';
+    nextBtn.disabled = currentPage === totalPages;
+    nextBtn.onclick = () => { if(currentPage < totalPages){ currentPage++; renderJobs(); } };
+    pagination.appendChild(nextBtn);
+}
+
+
+        function filterJobs() {
+            const dept = document.getElementById('departmentFilter').value;
+            const loc = document.getElementById('locationFilter').value;
+            const type = document.getElementById('typeFilter').value;
+            const search = document.getElementById('searchInput').value.toLowerCase();
+
+            filteredJobs = jobsData.filter(job =>
+                (!dept || job.department === dept) &&
+                (!loc || job.location === loc) &&
+                (!type || job.type === type) &&
+                (!search || job.title.toLowerCase().includes(search))
+            );
+            currentPage = 1;
+            renderJobs();
+        }
+
+        function resetFilters() {
+            document.getElementById('departmentFilter').value = '';
+            document.getElementById('locationFilter').value = '';
+            document.getElementById('typeFilter').value = '';
+            document.getElementById('searchInput').value = '';
+            filterJobs();
+        }
+
+        function openJobModal(title, location, type, department, overview) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalLocation').textContent = location;
+            document.getElementById('modalType').textContent = type;
+            document.getElementById('modalDepartment').textContent = department;
+            document.getElementById('modalOverview').innerHTML = overview;
+            document.getElementById('jobModal').style.display = 'block';
+        }
+
+        function openApplyModal() {
+            document.getElementById('applyModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('jobModal').style.display = 'none';
+            document.getElementById('applyModal').style.display = 'none';
+        }
+
+        document.getElementById('applyForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Application submitted! (TODO: POST to /api/apply)');
+            closeModal();
+        });
+
+        // Event Listeners
+        document.getElementById('departmentFilter').addEventListener('change', filterJobs);
+        document.getElementById('locationFilter').addEventListener('change', filterJobs);
+        document.getElementById('typeFilter').addEventListener('change', filterJobs);
+        document.getElementById('searchInput').addEventListener('input', filterJobs);
+
+        // Initialize
+        renderJobs();
+        jobsData.forEach(job => {
+  console.log(job.title, job.location);
+});
+
+    </script>
+</body>
+</html>
